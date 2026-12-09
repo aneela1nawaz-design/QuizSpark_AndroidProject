@@ -1,47 +1,44 @@
 package com.example.quizspark
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import com.example.quizspark.ui.theme.QuizSparkTheme
+import androidx.lifecycle.lifecycleScope
+import com.example.quizspark.Data.Repository.QuizRepository
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+
+    private val quizRepository = QuizRepository()
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContent {
-            QuizSparkTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
+
+        lifecycleScope.launch {
+            quizRepository.getCategories()
+                .onSuccess { categories ->
+                    Log.d(TAG, "Loaded ${categories.size} categories")
+                    categories.forEach { Log.d(TAG, "Category ${it.id}:${it.name}") }
                 }
-            }
+                .onFailure { Log.e(TAG, "Categories failed: ${it.message}", it.cause) }
+            delay(5_000) // Open Trivia DB allows 1 request every 5 seconds
+            quizRepository.getQuestions(amount = 5, categoryId = 9, difficulty = "easy")
+                .onSuccess { questions ->
+                    Log.d(TAG, "Loaded ${questions.size} questions")
+                    questions.forEachIndexed { i, q ->
+                        Log.d(TAG, "Q${i + 1} [${q.category}, ${q.difficulty}]: ${q.question}")
+                        Log.d(TAG, "Answer: ${q.answers}")
+                        Log.d(TAG, "Correct: ${q.correctAnswer}")
+                    }
+                }
+                .onFailure { Log.e(TAG, "Questions failed: ${it.message}", it.cause) }
         }
     }
+
+    companion object { private const val TAG = "QuizSparkAPI" }
 }
 
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
 
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    QuizSparkTheme {
-        Greeting("Android")
-    }
-}
+
+
+
