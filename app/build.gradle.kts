@@ -1,7 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
-   // id("com.google.gms.gogle-services")
+    id("com.google.gms.google-services")
 }
 
 android {
@@ -58,7 +58,12 @@ dependencies {
     implementation("com.squareup.retrofit2:converter-gson:2.11.0")
 
     //Firebase (Milestone 2)
-    implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
+    //Import the Firebase BOM
+    implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
+    // TODO: Add the dependencies for Firebase products you want to use
+    // When using the BoM, don't specify versions in Firebase dependencies
+    implementation("com.google.firebase:firebase-analytics")
+
     implementation("com.google.firebase:firebase-firestore")
     implementation("com.google.firebase:firebase-auth")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.9.0")

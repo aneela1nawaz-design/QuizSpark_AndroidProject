@@ -7,10 +7,14 @@ import androidx.lifecycle.lifecycleScope
 import com.example.quizspark.Data.Repository.QuizRepository
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.example.quizspark.Data.Model.QuizResult
+import com.example.quizspark.Data.Repository.ResultRepository
 
 class MainActivity : ComponentActivity() {
 
     private val quizRepository = QuizRepository()
+    private val resultRepository = ResultRepository()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -32,13 +36,30 @@ class MainActivity : ComponentActivity() {
                     }
                 }
                 .onFailure { Log.e(TAG, "Questions failed: ${it.message}", it.cause) }
+
+            val testResult = QuizResult(
+                playerName = "Tester",
+                category = "General Knowledge",
+
+                totalQuestions = 5
+            )
+            resultRepository.saveResult(testResult)
+
+            resultRepository.getMyResults().onSuccess { list ->
+                Log.d(DB_TAG, "Read ${list.size} result from Firestore")
+                list.forEach {
+                    Log.d(
+                        DB_TAG,
+                        "${it.id}: ${it.playerName} scored ${it.score}/${it.totalQuestions} in ${it.category} at ${it.timestamp}"
+                    )
+                }
+            }
+            .onFailure { Log.e(DB_TAG, "Read failed: ${it.message}") }
         }
     }
 
-    companion object { private const val TAG = "QuizSparkAPI" }
+    companion object {
+        private const val TAG = "QuizSparkAPI"
+        private const val DB_TAG = "QuizSparkDB"
+    }
 }
-
-
-
-
-
