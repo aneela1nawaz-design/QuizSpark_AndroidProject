@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+match /databases/{database}/documents {
+match /quiz_results/{resultId} {
+allow read, delete: if request.auth != null
+&& resource.data.userId == request.auth.uid;
+allow create: if request.auth != null
+&& request.resource.data.userId == request.auth.uid
+&& request.resource.data.playerName is string
+&& request.resource.data.playerName.size() > 0
+&& request.resource.data.playerName.size() <= 20
+&& request.resource.data.score is int
+&& request.resource.data.totalQuestions is int
+&& request.resource.data.score >= 0
+&& request.resource.data.score <=
+request.resource.data.totalQuestions;
+allow update: if false;
+    }
+  }
+}
