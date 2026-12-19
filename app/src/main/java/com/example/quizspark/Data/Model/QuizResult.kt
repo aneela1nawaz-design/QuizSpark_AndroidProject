@@ -9,6 +9,7 @@ data class QuizResult (
     val userId: String = "",
     val playerName: String = "",
     val category: String = "",
+    val difficulty: String = "",
     val score: Int = 0,
     val totalQuestions: Int = 0,
     @ServerTimestamp val timestamp: Date? = null

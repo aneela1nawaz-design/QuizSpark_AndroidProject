@@ -39,7 +39,7 @@ class ResultRepository(
 
     //Delete
 
-    suspend fun deleteReult(id: String): Result<Unit> = try {
+    suspend fun deleteResult(id: String): Result<Unit> = try {
         results.document(id).delete().await()
         Result.success(Unit)
     } catch (e: Exception) {
